@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Карточка книги - Книжный Клуб</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+    <!-- Шапка -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <a href="index.html" class="logo">📚 Книжный Клуб</a>
+                <nav class="nav">
+                    <a href="index.html" class="nav-link">Главная</a>
+                    <a href="catalog.html" class="nav-link">Каталог</a>
+                    <a href="cart.html" class="nav-link cart-link">
+                        🛒 Корзина <span class="cart-count" id="cartCount">0</span>
+                    </a>
+                </nav>
+                <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Карточка книги -->
+    <section class="section product-section">
+        <div class="container">
+            <a href="catalog.html" class="back-link">← Назад в каталог</a>
+            
+            <div class="product-card-full" id="productCard">
+                <!-- Карточка будет заполнена через JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Похожие книги -->
+    <section class="section similar-books">
+        <div class="container">
+            <h2 class="section-title">📚 Похожие книги</h2>
+            <div class="books-grid" id="similarBooks">
+                <!-- Книги будут добавлены через JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Футер -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>📚 Книжный Клуб</h4>
+                    <p>Ваш любимый интернет-магазин книг</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Навигация</h4>
+                    <a href="index.html">Главная</a>
+                    <a href="catalog.html">Каталог</a>
+                    <a href="cart.html">Корзина</a>
+                    <a href="kontakty.html">Контакты</a>
+                </div>
+                <div class="footer-section">
+                    <h4>Контакты</h4>
+                    <p>📞 +7 (999) 123-45-67</p>
+                    <p>✉️ info@bookclub.ru</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Книжный Клуб. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/books.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        // Загрузка книги по ID из URL
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const bookId = parseInt(urlParams.get('id'));
+            
+            if (bookId) {
+                loadProduct(bookId);
+            } else {
+                document.getElementById('productCard').innerHTML = '<p class="error-message">Книга не найдена</p>';
+            }
+        });
+        
+        function loadProduct(bookId) {
+            const book = books.find(b => b.id === bookId);
+            if (!book) return;
+            
+            const container = document.getElementById('productCard');
+            container.innerHTML = `
+                <div class="product-image-large">
+                    <img src="https://covers.openlibrary.org/b/isbn/${book.isbn}-L.jpg" 
+                         alt="${book.title}" 
+                         onerror="this.src='https://via.placeholder.com/400x600?text=Обложка'">
+                </div>
+                <div class="product-info-large">
+                    <span class="product-genre">${book.genre}</span>
+                    <h1 class="product-title">${book.title}</h1>
+                    <p class="product-author">Автор: ${book.author}</p>
+                    <div class="product-rating">
+                        ${getStars(book.rating)}
+                        <span class="rating-value">${book.rating}</span>
+                    </div>
+                    <p class="product-description">${book.description}</p>
+                    <div class="product-details">
+                        <p><strong>ISBN:</strong> ${book.isbn}</p>
+                    </div>
+                    <div class="product-price-block">
+                        <span class="product-price">${book.price} ₽</span>
+                        <button class="btn btn-primary btn-large" onclick="addToCart(${book.id})">
+                            🛒 В корзину
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            // Загрузка похожих книг (того же жанра)
+            loadSimilarBooks(book);
+        }
+        
+        function loadSimilarBooks(currentBook) {
+            const similar = books.filter(b => b.genre === currentBook.genre && b.id !== currentBook.id).slice(0, 4);
+            const container = document.getElementById('similarBooks');
+            
+            if (similar.length === 0) {
+                container.parentElement.style.display = 'none';
+                return;
+            }
+            
+            container.innerHTML = similar.map(book => createBookCard(book)).join('');
+        }
+        
+        function getStars(rating) {
+            const fullStars = Math.floor(rating);
+            const hasHalf = rating % 1 >= 0.5;
+            let stars = '';
+            for (let i = 0; i < fullStars; i++) stars += '⭐';
+            if (hasHalf) stars += '½';
+            return stars;
+        }
+    </script>
+</body>
+</html>
